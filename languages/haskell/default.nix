@@ -1,13 +1,13 @@
 { config, pkgs, lib, ... }:
 let
   cfg = config.programs.haskell;
-  compactV = lib.replaceStrings [ "." ] [ "" ];
+  ghcVersionCode = version: lib.join "" (lib.take 3 (lib.splitString "." version));
 in {
   imports = [ ./cabal.nix ./ghc.nix ./ghcup.nix ./hls.nix ./stack.nix ];
   options.programs.haskell = {
     ghcVersionName = lib.mkOption {
       type = with lib.types; nullOr str;
-      apply = opt: if opt != null then compactV opt else null;
+      apply = opt: if opt != null then ghcVersionCode opt else null;
       description = ''
         The GHC version to use.
         Setting this value automatically sets `programs.haskell.haskellPackages`.
@@ -23,7 +23,7 @@ in {
       default = if cfg.ghcVersionName != null then
         cfg.ghcVersionName
       else
-        compactV cfg.haskellPackages.ghc.version;
+        ghcVersionCode cfg.haskellPackages.ghc.version;
     };
     haskellPackages = lib.mkOption {
       type = lib.types.raw;
